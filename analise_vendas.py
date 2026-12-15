@@ -1,6 +1,16 @@
 import csv
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
+
+
+def parse_mes(data_str: str) -> str:
+    for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(data_str.strip(), fmt).strftime("%Y-%m")
+        except ValueError:
+            continue
+    raise ValueError(f"Formato de data não reconhecido: {data_str}")
 
 
 def carregar_dados(caminho: Path) -> list[dict]:
@@ -33,7 +43,7 @@ def main() -> None:
     linhas = carregar_dados(caminho)
 
     por_produto = agregar_por(linhas, lambda r: r["product"])
-    por_mes = agregar_por(linhas, lambda r: r["date"][:7])
+    por_mes = agregar_por(linhas, lambda r: parse_mes(r["date"]))
     por_categoria = agregar_por(linhas, lambda r: r["category"])
     por_localizacao = agregar_por(linhas, lambda r: r["location"])
 
