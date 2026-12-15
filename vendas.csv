@@ -1,0 +1,101 @@
+transaction_id,date,customer,product,category,quantity,unit_price,cost,location,payment_method,valor_venda
+TXN-001,1/3/2026,Carlos Machava,Headphones,Áudio,3,3500,2200,Maputo,Transferência Bancária,10500
+TXN-002,1/5/2026,Ana Cossa,Laptop,Computadores,2,45000,32000,Maputo,M-Pesa,90000
+TXN-003,1/8/2026,João Sitoe,Monitor,Monitores,3,15000,10500,Matola,Numerário,45000
+TXN-004,1/12/2026,Beatriz Langa,Teclado,Periféricos,8,1800,1100,Maputo,M-Pesa,14400
+TXN-005,1/15/2026,Pedro Nhantumbo,Tablet,Dispositivos Móveis,1,28000,19500,Boane,M-Pesa,28000
+TXN-006,1/18/2026,Fátima Cumbe,Rato,Periféricos,10,900,550,Boane,M-Pesa,9000
+TXN-007,1/22/2026,Manuel Chaúque,SSD Externo,Armazenamento,2,8500,5800,Matola,M-Pesa,17000
+TXN-008,1/25/2026,Ana Cossa,Laptop,Computadores,1,45000,32000,Matola,e-Mola,45000
+TXN-009,1/29/2026,Sofia Guambe,Cadeira Gamer,Mobiliário,1,18000,12000,Maputo,Numerário,18000
+TXN-010,2/3/2026,Carlos Machava,Monitor,Monitores,4,15000,10500,Maputo,Numerário,60000
+TXN-011,2/6/2026,João Sitoe,Headphones,Áudio,4,3500,2200,Matola,e-Mola,14000
+TXN-012,2/9/2026,Fátima Cumbe,Teclado,Periféricos,12,1800,1100,Boane,e-Mola,21600
+TXN-013,2/12/2026,Rui Tembe,Tablet,Dispositivos Móveis,2,28000,19500,Maputo,e-Mola,56000
+TXN-014,2/14/2026,Beatriz Langa,Rato,Periféricos,15,900,550,Matola,M-Pesa,13500
+TXN-015,2/18/2026,Pedro Nhantumbo,SSD Externo,Armazenamento,3,8500,5800,Boane,M-Pesa,25500
+TXN-016,2/20/2026,Luciana Bila,Impressora,Impressão,2,12500,8500,Maputo,M-Pesa,25000
+TXN-017,2/25/2026,Manuel Chaúque,Cadeira Gamer,Mobiliário,1,18000,12000,Matola,M-Pesa,18000
+TXN-018,2/27/2026,Ana Cossa,Laptop,Computadores,2,45000,32000,Boane,e-Mola,90000
+TXN-019,3/2/2026,Carlos Machava,Headphones,Áudio,6,3500,2200,Boane,Cartão,21000
+TXN-020,3/4/2026,João Sitoe,Monitor,Monitores,5,15000,10500,Matola,M-Pesa,75000
+TXN-021,3/8/2026,Rui Tembe,Tablet,Dispositivos Móveis,1,28000,19500,Matola,Transferência Bancária,28000
+TXN-022,3/10/2026,Sofia Guambe,Teclado,Periféricos,10,1800,1100,Maputo,e-Mola,18000
+TXN-023,3/14/2026,Beatriz Langa,SSD Externo,Armazenamento,4,8500,5800,Maputo,Transferência Bancária,34000
+TXN-024,3/16/2026,Fátima Cumbe,Rato,Periféricos,20,900,550,Boane,Numerário,18000
+TXN-025,3/20/2026,Pedro Nhantumbo,Cadeira Gamer,Mobiliário,2,18000,12000,Boane,M-Pesa,36000
+TXN-026,3/22/2026,Luciana Bila,Impressora,Impressão,3,12500,8500,Matola,M-Pesa,37500
+TXN-027,3/26/2026,Carlos Machava,Webcam,Periféricos,3,4200,2700,Maputo,M-Pesa,12600
+TXN-028,3/29/2026,Ana Cossa,Laptop,Computadores,3,45000,32000,Maputo,e-Mola,135000
+TXN-029,4/1/2026,Rui Tembe,Headphones,Áudio,9,3500,2200,Maputo,Cartão,31500
+TXN-030,4/6/2026,João Sitoe,Monitor,Monitores,4,15000,10500,Boane,M-Pesa,60000
+TXN-031,4/8/2026,Sofia Guambe,Tablet,Dispositivos Móveis,3,28000,19500,Boane,M-Pesa,84000
+TXN-032,4/11/2026,Beatriz Langa,Teclado,Periféricos,15,1800,1100,Matola,Numerário,27000
+TXN-033,4/14/2026,Manuel Chaúque,SSD Externo,Armazenamento,5,8500,5800,Matola,e-Mola,42500
+TXN-034,4/17/2026,Fátima Cumbe,Rato,Periféricos,18,900,550,Maputo,Numerário,16200
+TXN-035,4/20/2026,Carlos Machava,Cadeira Gamer,Mobiliário,2,18000,12000,Maputo,Numerário,36000
+TXN-036,4/23/2026,Luciana Bila,Impressora,Impressão,2,12500,8500,Boane,M-Pesa,25000
+TXN-037,4/26/2026,Pedro Nhantumbo,Webcam,Periféricos,4,4200,2700,Boane,Cartão,16800
+TXN-038,4/28/2026,Ana Cossa,Laptop,Computadores,2,45000,32000,Matola,e-Mola,90000
+TXN-039,5/2/2026,Rui Tembe,Headphones,Áudio,5,3500,2200,Maputo,Cartão,17500
+TXN-040,5/4/2026,João Sitoe,Monitor,Monitores,4,15000,10500,Boane,M-Pesa,60000
+TXN-041,5/7/2026,Manuel Chaúque,Impressora,Impressão,4,12500,8500,Matola,Transferência Bancária,50000
+TXN-042,5/10/2026,Sofia Guambe,Webcam,Periféricos,3,4200,2700,Boane,e-Mola,12600
+TXN-043,5/12/2026,Beatriz Langa,Rato,Periféricos,22,900,550,Matola,Transferência Bancária,19800
+TXN-044,5/14/2026,Carlos Machava,Monitor,Monitores,6,15000,10500,Maputo,Cartão,90000
+TXN-045,5/16/2026,Luciana Bila,Impressora,Impressão,3,12500,8500,Boane,Transferência Bancária,37500
+TXN-046,5/18/2026,João Sitoe,Headphones,Áudio,8,3500,2200,Matola,e-Mola,28000
+TXN-047,5/22/2026,Rui Tembe,Tablet,Dispositivos Móveis,2,28000,19500,Maputo,M-Pesa,56000
+TXN-048,5/24/2026,Ana Cossa,Laptop,Computadores,2,45000,32000,Maputo,e-Mola,90000
+TXN-049,5/26/2026,Fátima Cumbe,Teclado,Periféricos,20,1800,1100,Boane,Numerário,36000
+TXN-050,5/30/2026,Pedro Nhantumbo,Webcam,Periféricos,5,4200,2700,Matola,M-Pesa,21000
+TXN-051,6/2/2026,Beatriz Langa,Teclado,Periféricos,14,1800,1100,Matola,Cartão,25200
+TXN-052,6/3/2026,Ana Cossa,Laptop,Computadores,1,45000,32000,Boane,M-Pesa,45000
+TXN-053,6/6/2026,Sofia Guambe,Tablet,Dispositivos Móveis,3,28000,19500,Matola,Cartão,84000
+TXN-054,6/8/2026,Fátima Cumbe,Rato,Periféricos,28,900,550,Boane,Numerário,25200
+TXN-055,6/10/2026,Carlos Machava,Rato,Periféricos,25,900,550,Maputo,Numerário,22500
+TXN-056,6/13/2026,Rui Tembe,Headphones,Áudio,10,3500,2200,Boane,Transferência Bancária,35000
+TXN-057,6/15/2026,João Sitoe,Monitor,Monitores,5,15000,10500,Maputo,Cartão,75000
+TXN-058,6/17/2026,Manuel Chaúque,SSD Externo,Armazenamento,4,8500,5800,Maputo,e-Mola,34000
+TXN-059,6/21/2026,Pedro Nhantumbo,Webcam,Periféricos,6,4200,2700,Boane,Transferência Bancária,25200
+TXN-060,6/22/2026,Luciana Bila,Impressora,Impressão,2,12500,8500,Matola,Transferência Bancária,25000
+TXN-061,6/24/2026,João Sitoe,Monitor,Monitores,3,15000,10500,Matola,e-Mola,45000
+TXN-062,6/28/2026,Sofia Guambe,Tablet,Dispositivos Móveis,2,28000,19500,Boane,e-Mola,56000
+TXN-063,7/1/2026,Ana Cossa,Laptop,Computadores,1,45000,32000,Boane,e-Mola,45000
+TXN-064,7/2/2026,Manuel Chaúque,SSD Externo,Armazenamento,5,8500,5800,Matola,Cartão,42500
+TXN-065,7/5/2026,Carlos Machava,Teclado,Periféricos,18,1800,1100,Maputo,Numerário,32400
+TXN-066,7/8/2026,Fátima Cumbe,Teclado,Periféricos,16,1800,1100,Boane,M-Pesa,28800
+TXN-067,7/9/2026,Rui Tembe,Headphones,Áudio,12,3500,2200,Maputo,M-Pesa,42000
+TXN-068,7/13/2026,Ana Cossa,Laptop,Computadores,2,45000,32000,Matola,e-Mola,90000
+TXN-069,7/15/2026,Beatriz Langa,Rato,Periféricos,32,900,550,Maputo,M-Pesa,28800
+TXN-070,7/17/2026,Luciana Bila,Impressora,Impressão,3,12500,8500,Maputo,Transferência Bancária,37500
+TXN-071,7/21/2026,Manuel Chaúque,SSD Externo,Armazenamento,6,8500,5800,Boane,Transferência Bancária,51000
+TXN-072,7/22/2026,João Sitoe,Monitor,Monitores,4,15000,10500,Matola,Cartão,60000
+TXN-073,7/25/2026,Beatriz Langa,Rato,Periféricos,30,900,550,Matola,Transferência Bancária,27000
+TXN-074,7/28/2026,Luciana Bila,Impressora,Impressão,3,12500,8500,Boane,Numerário,37500
+TXN-075,7/29/2026,Sofia Guambe,Webcam,Periféricos,4,4200,2700,Maputo,Transferência Bancária,16800
+TXN-076,8/2/2026,Rui Tembe,Tablet,Dispositivos Móveis,4,28000,19500,Maputo,Transferência Bancária,112000
+TXN-077,8/5/2026,João Sitoe,Monitor,Monitores,5,15000,10500,Boane,Cartão,75000
+TXN-078,8/9/2026,Carlos Machava,Headphones,Áudio,7,3500,2200,Matola,e-Mola,24500
+TXN-079,8/13/2026,Sofia Guambe,Cadeira Gamer,Mobiliário,2,18000,12000,Maputo,Numerário,36000
+TXN-080,8/17/2026,Ana Cossa,Laptop,Computadores,3,45000,32000,Boane,Numerário,135000
+TXN-081,8/21/2026,Manuel Chaúque,SSD Externo,Armazenamento,8,8500,5800,Matola,Transferência Bancária,68000
+TXN-082,8/25/2026,Pedro Nhantumbo,Cadeira Gamer,Mobiliário,1,18000,12000,Matola,Cartão,18000
+TXN-083,8/28/2026,Fátima Cumbe,Teclado,Periféricos,22,1800,1100,Boane,Cartão,39600
+TXN-084,9/1/2026,Beatriz Langa,Rato,Periféricos,35,900,550,Maputo,M-Pesa,31500
+TXN-085,9/5/2026,Pedro Nhantumbo,Webcam,Periféricos,7,4200,2700,Matola,M-Pesa,29400
+TXN-086,9/9/2026,Carlos Machava,Cadeira Gamer,Mobiliário,2,18000,12000,Boane,Transferência Bancária,36000
+TXN-087,9/12/2026,Rui Tembe,Monitor,Monitores,7,15000,10500,Maputo,M-Pesa,105000
+TXN-088,9/16/2026,Sofia Guambe,Tablet,Dispositivos Móveis,3,28000,19500,Matola,Cartão,84000
+TXN-089,9/20/2026,Luciana Bila,Impressora,Impressão,4,12500,8500,Boane,Numerário,50000
+TXN-090,9/24/2026,Manuel Chaúque,SSD Externo,Armazenamento,10,8500,5800,Maputo,Numerário,85000
+TXN-091,9/28/2026,João Sitoe,Headphones,Áudio,14,3500,2200,Boane,e-Mola,49000
+TXN-092,10/2/2026,Ana Cossa,Laptop,Computadores,4,45000,32000,Maputo,M-Pesa,180000
+TXN-093,10/5/2026,Carlos Machava,Cadeira Gamer,Mobiliário,3,18000,12000,Maputo,e-Mola,54000
+TXN-094,10/8/2026,Fátima Cumbe,Rato,Periféricos,40,900,550,Boane,Numerário,36000
+TXN-095,10/11/2026,Beatriz Langa,Teclado,Periféricos,25,1800,1100,Matola,e-Mola,45000
+TXN-096,10/14/2026,Rui Tembe,Webcam,Periféricos,9,4200,2700,Maputo,Transferência Bancária,37800
+TXN-097,10/17/2026,João Sitoe,Monitor,Monitores,6,15000,10500,Boane,Cartão,90000
+TXN-098,10/20/2026,Manuel Chaúque,SSD Externo,Armazenamento,7,8500,5800,Matola,e-Mola,59500
+TXN-099,10/23/2026,Sofia Guambe,Tablet,Dispositivos Móveis,5,28000,19500,Boane,Numerário,140000
+TXN-100,10/26/2026,Pedro Nhantumbo,Cadeira Gamer,Mobiliário,2,18000,12000,Matola,M-Pesa,36000
