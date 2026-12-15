@@ -130,7 +130,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <header>
       <div>
         <h1>Smartbiz Analytics — Dashboard de Vendas</h1>
-        <p class="subtitle">Visão geral de receita, lucro, categorias e localizações (2026)</p>
       </div>
       <div class="filters">
         <select id="filterLocation">
