@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smartbiz Analytics — Dashboard de Vendas</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --accent: #10b981;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .filters { display: flex; gap: 12px; flex-wrap: wrap; }
+    select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .kpi-label { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 14px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    td.num, th.num { text-align: right; }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Smartbiz Analytics — Dashboard de Vendas</h1>
+        <p class="subtitle">Visão geral de receita, lucro, categorias e localizações (2026)</p>
+      </div>
+      <div class="filters">
+        <select id="filterLocation">
+          <option value="Todas">Todas as localizações</option>
+        </select>
+        <select id="filterCategory">
+          <option value="Todas">Todas as categorias</option>
+        </select>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label">Receita Total</div><div class="kpi-value" id="kpiRevenue">-</div></div>
+      <div class="kpi"><div class="kpi-label">Lucro Total</div><div class="kpi-value" id="kpiProfit">-</div></div>
+      <div class="kpi"><div class="kpi-label">Margem Média</div><div class="kpi-value" id="kpiMargin">-</div></div>
+      <div class="kpi"><div class="kpi-label">Unidades Vendidas</div><div class="kpi-value" id="kpiQty">-</div></div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Evolução Mensal (Receita vs Lucro)</h2>
+        <canvas id="chartMonthly"></canvas>
+      </div>
+      <div class="card">
+        <h2>Lucro por Produto</h2>
+        <canvas id="chartProduct"></canvas>
+      </div>
+      <div class="card">
+        <h2>Receita por Categoria</h2>
+        <canvas id="chartCategory"></canvas>
+      </div>
+      <div class="card">
+        <h2>Vendas por Localização</h2>
+        <canvas id="chartLocation"></canvas>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Resumo por Produto</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Categoria</th>
+            <th class="num">Qtd</th>
+            <th class="num">Receita</th>
+            <th class="num">Lucro</th>
+            <th class="num">Margem</th>
+          </tr>
+        </thead>
+        <tbody id="productTable"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const RAW_DATA = [{"id": "TXN-001", "date": "2026-01-03", "month": "2026-01", "customer": "Carlos Machava", "product": "Headphones", "category": "Áudio", "quantity": 3, "unit_price": 3500.0, "cost": 2200.0, "revenue": 10500.0, "profit": 3900.0, "location": "Maputo", "payment_method": "Transferência Bancária"}, {"id": "TXN-002", "date": "2026-01-05", "month": "2026-01", "customer": "Ana Cossa", "product": "Laptop", "category": "Computadores", "quantity": 2, "unit_price": 45000.0, "cost": 32000.0, "revenue": 90000.0, "profit": 26000.0, "location": "Maputo", "payment_method": "M-Pesa"}, {"id": "TXN-003", "date": "2026-01-08", "month": "2026-01", "customer": "João Sitoe", "product": "Monitor", "category": "Monitores", "quantity": 3, "unit_price": 15000.0, "cost": 10500.0, "revenue": 45000.0, "profit": 13500.0, "location": "Matola", "payment_method": "Numerário"}, {"id": "TXN-004", "date": "2026-01-12", "month": "2026-01", "customer": "Beatriz Langa", "product": "Teclado", "category": "Periféricos", "quantity": 8, "unit_price": 1800.0, "cost": 1100.0, "revenue": 14400.0, "profit": 5600.0, "location": "Maputo", "payment_method": "M-Pesa"}, {"id": "TXN-005", "date": "2026-01-15", "month": "2026-01", "customer": "Pedro Nhantumbo", "product": "Tablet", "category": "Dispositivos Móveis", "quantity": 1, "unit_price": 28000.0, "cost": 19500.0, "revenue": 28000.0, "profit": 8500.0, "location": "Boane", "payment_method": "M-Pesa"}, {"id": "TXN-006", "date": "2026-01-18", "month": "2026-01", "customer": "Fátima Cumbe", "product": "Rato", "category": "Periféricos", "quantity": 10, "unit_price": 900.0, "cost": 550.0, "revenue": 9000.0, "profit": 3500.0, "location": "Boane", "payment_method": "M-Pesa"}, {"id": "TXN-007", "date": "2026-01-22", "month": "2026-01", "customer": "Manuel Chaúque", "product": "SSD Externo", "category": "Armazenamento", "quantity": 2, "unit_price": 8500.0, "cost": 5800.0, "revenue": 17000.0, "profit": 5400.0, "location": "Matola", "payment_method": "M-Pesa"}, {"id": "TXN-008", "date": "2026-01-25", "month": "2026-01", "customer": "Ana Cossa", "product": "Laptop", "category": "Computadores", "quantity": 1, "unit_price": 45000.0, "cost": 32000.0, "revenue": 45000.0, "profit": 13000.0, "location": "Matola", "payment_method": "e-Mola"}, {"id": "TXN-009", "date": "2026-01-29", "month": "2026-01", "customer": "Sofia Guambe", "product": "Cadeira Gamer", "category": "Mobiliário", "quantity": 1, "unit_price": 18000.0, "cost": 12000.0, "revenue": 18000.0, "profit": 6000.0, "location": "Maputo", "payment_method": "Numerário"}, {"id": "TXN-010", "date": "2026-02-03", "month": "2026-02", "customer": "Carlos Machava", "product": "Monitor", "category": "Monitores", "quantity": 4, "unit_price": 15000.0, "cost": 10500.0, "revenue": 60000.0, "profit": 18000.0, "location": "Maputo", "payment_method": "Numerário"}, {"id": "TXN-011", "date": "2026-02-06", "month": "2026-02", "customer": "João Sitoe", "product": "Headphones", "category": "Áudio", "quantity": 4, "unit_price": 3500.0, "cost": 2200.0, "revenue": 14000.0, "profit": 5200.0, "location": "Matola", "payment_method": "e-Mola"}, {"id": "TXN-012", "date": "2026-02-09", "month": "2026-02", "customer": "Fátima Cumbe", "product": "Teclado", "category": "Periféricos", "quantity": 12, "unit_price": 1800.0, "cost": 1100.0, "revenue": 21600.0, "profit": 8400.0, "location": "Boane", "payment_method": "e-Mola"}, {"id": "TXN-013", "date": "2026-02-12", "month": "2026-02", "customer": "Rui Tembe", "product": "Tablet", "category": "Dispositivos Móveis", "quantity": 2, "unit_price": 28000.0, "cost": 19500.0, "revenue": 56000.0, "profit": 17000.0, "location": "Maputo", "payment_method": "e-Mola"}, {"id": "TXN-014", "date": "2026-02-14", "month": "2026-02", "customer": "Beatriz Langa", "product": "Rato", "category": "Periféricos", "quantity": 15, "unit_price": 900.0, "cost": 550.0, "revenue": 13500.0, "profit": 5250.0, "location": "Matola", "payment_method": "M-Pesa"}, {"id": "TXN-015", "date": "2026-02-18", "month": "2026-02", "customer": "Pedro Nhantumbo", "product": "SSD Externo", "category": "Armazenamento", "quantity": 3, "unit_price": 8500.0, "cost": 5800.0, "revenue": 25500.0, "profit": 8100.0, "location": "Boane", "payment_method": "M-Pesa"}, {"id": "TXN-016", "date": "2026-02-20", "month": "2026-02", "customer": "Luciana Bila", "product": "Impressora", "category": "Impressão", "quantity": 2, "unit_price": 12500.0, "cost": 8500.0, "revenue": 25000.0, "profit": 8000.0, "location": "Maputo", "payment_method": "M-Pesa"}, {"id": "TXN-017", "date": "2026-02-25", "month": "2026-02", "customer": "Manuel Chaúque", "product": "Cadeira Gamer", "category": "Mobiliário", "quantity": 1, "unit_price": 18000.0, "cost": 12000.0, "revenue": 18000.0, "profit": 6000.0, "location": "Matola", "payment_method": "M-Pesa"}, {"id": "TXN-018", "date": "2026-02-27", "month": "2026-02", "customer": "Ana Cossa", "product": "Laptop", "category": "Computadores", "quantity": 2, "unit_price": 45000.0, "cost": 32000.0, "revenue": 90000.0, "profit": 26000.0, "location": "Boane", "payment_method": "e-Mola"}, {"id": "TXN-019", "date": "2026-03-02", "month": "2026-03", "customer": "Carlos Machava", "product": "Headphones", "category": "Áudio", "quantity": 6, "unit_price": 3500.0, "cost": 2200.0, "revenue": 21000.0, "profit": 7800.0, "location": "Boane", "payment_method": "Cartão"}, {"id": "TXN-020", "date": "2026-03-04", "month": "2026-03", "customer": "João Sitoe", "product": "Monitor", "category": "Monitores", "quantity": 5, "unit_price": 15000.0, "cost": 10500.0, "revenue": 75000.0, "profit": 22500.0, "location": "Matola", "payment_method": "M-Pesa"}, {"id": "TXN-021", "date": "2026-03-08", "month": "2026-03", "customer": "Rui Tembe", "product": "Tablet", "category": "Dispositivos Móveis", "quantity": 1, "unit_price": 28000.0, "cost": 19500.0, "revenue": 28000.0, "profit": 8500.0, "location": "Matola", "payment_method": "Transferência Bancária"}, {"id": "TXN-022", "date": "2026-03-10", "month": "2026-03", "customer": "Sofia Guambe", "product": "Teclado", "category": "Periféricos", "quantity": 10, "unit_price": 1800.0, "cost": 1100.0, "revenue": 18000.0, "profit": 7000.0, "location": "Maputo", "payment_method": "e-Mola"}, {"id": "TXN-023", "date": "2026-03-14", "month": "2026-03", "customer": "Beatriz Langa", "product": "SSD Externo", "category": "Armazenamento", "quantity": 4, "unit_price": 8500.0, "cost": 5800.0, "revenue": 34000.0, "profit": 10800.0, "location": "Maputo", "payment_method": "Transferência Bancária"}, {"id": "TXN-024", "date": "2026-03-16", "month": "2026-03", "customer": "Fátima Cumbe", "product": "Rato", "category": "Periféricos", "quantity": 20, "unit_price": 900.0, "cost": 550.0, "revenue": 18000.0, "profit": 7000.0, "location": "Boane", "payment_method": "Numerário"}, {"id": "TXN-025", "date": "2026-03-20", "month": "2026-03", "customer": "Pedro Nhantumbo", "product": "Cadeira Gamer", "category": "Mobiliário", "quantity": 2, "unit_price": 18000.0, "cost": 12000.0, "revenue": 36000.0, "profit": 12000.0, "location": "Boane", "payment_method": "M-Pesa"}, {"id": "TXN-026", "date": "2026-03-22", "month": "2026-03", "customer": "Luciana Bila", "product": "Impressora", "category": "Impressão", "quantity": 3, "unit_price": 12500.0, "cost": 8500.0, "revenue": 37500.0, "profit": 12000.0, "location": "Matola", "payment_method": "M-Pesa"}, {"id": "TXN-027", "date": "2026-03-26", "month": "2026-03", "customer": "Carlos Machava", "product": "Webcam", "category": "Periféricos", "quantity": 3, "unit_price": 4200.0, "cost": 2700.0, "revenue": 12600.0, "profit": 4500.0, "location": "Maputo", "payment_method": "M-Pesa"}, {"id": "TXN-028", "date": "2026-03-29", "month": "2026-03", "customer": "Ana Cossa", "product": "Laptop", "category": "Computadores", "quantity": 3, "unit_price": 45000.0, "cost": 32000.0, "revenue": 135000.0, "profit": 39000.0, "location": "Maputo", "payment_method": "e-Mola"}, {"id": "TXN-029", "date": "2026-04-01", "month": "2026-04", "customer": "Rui Tembe", "product": "Headphones", "category": "Áudio", "quantity": 9, "unit_price": 3500.0, "cost": 2200.0, "revenue": 31500.0, "profit": 11700.0, "location": "Maputo", "payment_method": "Cartão"}, {"id": "TXN-030", "date": "2026-04-06", "month": "2026-04", "customer": "João Sitoe", "product": "Monitor", "category": "Monitores", "quantity": 4, "unit_price": 15000.0, "cost": 10500.0, "revenue": 60000.0, "profit": 18000.0, "location": "Boane", "payment_method": "M-Pesa"}, {"id": "TXN-031", "date": "2026-04-08", "month": "2026-04", "customer": "Sofia Guambe", "product": "Tablet", "category": "Dispositivos Móveis", "quantity": 3, "unit_price": 28000.0, "cost": 19500.0, "revenue": 84000.0, "profit": 25500.0, "location": "Boane", "payment_method": "M-Pesa"}, {"id": "TXN-032", "date": "2026-04-11", "month": "2026-04", "customer": "Beatriz Langa", "product": "Teclado", "category": "Periféricos", "quantity": 15, "unit_price": 1800.0, "cost": 1100.0, "revenue": 27000.0, "profit": 10500.0, "location": "Matola", "payment_method": "Numerário"}, {"id": "TXN-033", "date": "2026-04-14", "month": "2026-04", "customer": "Manuel Chaúque", "product": "SSD Externo", "category": "Armazenamento", "quantity": 5, "unit_price": 8500.0, "cost": 5800.0, "revenue": 42500.0, "profit": 13500.0, "location": "Matola", "payment_method": "e-Mola"}, {"id": "TXN-034", "date": "2026-04-17", "month": "2026-04", "customer": "Fátima Cumbe", "product": "Rato", "category": "Periféricos", "quantity": 18, "unit_price": 900.0, "cost": 550.0, "revenue": 16200.0, "profit": 6300.0, "location": "Maputo", "payment_method": "Numerário"}, {"id": "TXN-035", "date": "2026-04-20", "month": "2026-04", "customer": "Carlos Machava", "product": "Cadeira Gamer", "category": "Mobiliário", "quantity": 2, "unit_price": 18000.0, "cost": 12000.0, "revenue": 36000.0, "profit": 12000.0, "location": "Maputo", "payment_method": "Numerário"}, {"id": "TXN-036", "date": "2026-04-23", "month": "2026-04", "customer": "Luciana Bila", "product": "Impressora", "category": "Impressão", "quantity": 2, "unit_price": 12500.0, "cost": 8500.0, "revenue": 25000.0, "profit": 8000.0, "location": "Boane", "payment_method": "M-Pesa"}, {"id": "TXN-037", "date": "2026-04-26", "month": "2026-04", "customer": "Pedro Nhantumbo", "product": "Webcam", "category": "Periféricos", "quantity": 4, "unit_price": 4200.0, "cost": 2700.0, "revenue": 16800.0, "profit": 6000.0, "location": "Boane", "payment_method": "Cartão"}, {"id": "TXN-038", "date": "2026-04-28", "month": "2026-04", "customer": "Ana Cossa", "product": "Laptop", "category": "Computadores", "quantity": 2, "unit_price": 45000.0, "cost": 32000.0, "revenue": 90000.0, "profit": 26000.0, "location": "Matola", "payment_method": "e-Mola"}, {"id": "TXN-039", "date": "2026-05-02", "month": "2026-05", "customer": "Rui Tembe", "product": "Headphones", "category": "Áudio", "quantity": 5, "unit_price": 3500.0, "cost": 2200.0, "revenue": 17500.0, "profit": 6500.0, "location": "Maputo", "payment_method": "Cartão"}, {"id": "TXN-040", "date": "2026-05-04", "month": "2026-05", "customer": "João Sitoe", "product": "Monitor", "category": "Monitores", "quantity": 4, "unit_price": 15000.0, "cost": 10500.0, "revenue": 60000.0, "profit": 18000.0, "location": "Boane", "payment_method": "M-Pesa"}, {"id": "TXN-041", "date": "2026-05-07", "month": "2026-05", "customer": "Manuel Chaúque", "product": "Impressora", "category": "Impressão", "quantity": 4, "unit_price": 12500.0, "cost": 8500.0, "revenue": 50000.0, "profit": 16000.0, "location": "Matola", "payment_method": "Transferência Bancária"}, {"id": "TXN-042", "date": "2026-05-10", "month": "2026-05", "customer": "Sofia Guambe", "product": "Webcam", "category": "Periféricos", "quantity": 3, "unit_price": 4200.0, "cost": 2700.0, "revenue": 12600.0, "profit": 4500.0, "location": "Boane", "payment_method": "e-Mola"}, {"id": "TXN-043", "date": "2026-05-12", "month": "2026-05", "customer": "Beatriz Langa", "product": "Rato", "category": "Periféricos", "quantity": 22, "unit_price": 900.0, "cost": 550.0, "revenue": 19800.0, "profit": 7700.0, "location": "Matola", "payment_method": "Transferência Bancária"}, {"id": "TXN-044", "date": "2026-05-14", "month": "2026-05", "customer": "Carlos Machava", "product": "Monitor", "category": "Monitores", "quantity": 6, "unit_price": 15000.0, "cost": 10500.0, "revenue": 90000.0, "profit": 27000.0, "location": "Maputo", "payment_method": "Cartão"}, {"id": "TXN-045", "date": "2026-05-16", "month": "2026-05", "customer": "Luciana Bila", "product": "Impressora", "category": "Impressão", "quantity": 3, "unit_price": 12500.0, "cost": 8500.0, "revenue": 37500.0, "profit": 12000.0, "location": "Boane", "payment_method": "Transferência Bancária"}, {"id": "TXN-046", "date": "2026-05-18", "month": "2026-05", "customer": "João Sitoe", "product": "Headphones", "category": "Áudio", "quantity": 8, "unit_price": 3500.0, "cost": 2200.0, "revenue": 28000.0, "profit": 10400.0, "location": "Matola", "payment_method": "e-Mola"}, {"id": "TXN-047", "date": "2026-05-22", "month": "2026-05", "customer": "Rui Tembe", "product": "Tablet", "category": "Dispositivos Móveis", "quantity": 2, "unit_price": 28000.0, "cost": 19500.0, "revenue": 56000.0, "profit": 17000.0, "location": "Maputo", "payment_method": "M-Pesa"}, {"id": "TXN-048", "date": "2026-05-24", "month": "2026-05", "customer": "Ana Cossa", "product": "Laptop", "category": "Computadores", "quantity": 2, "unit_price": 45000.0, "cost": 32000.0, "revenue": 90000.0, "profit": 26000.0, "location": "Maputo", "payment_method": "e-Mola"}, {"id": "TXN-049", "date": "2026-05-26", "month": "2026-05", "customer": "Fátima Cumbe", "product": "Teclado", "category": "Periféricos", "quantity": 20, "unit_price": 1800.0, "cost": 1100.0, "revenue": 36000.0, "profit": 14000.0, "location": "Boane", "payment_method": "Numerário"}, {"id": "TXN-050", "date": "2026-05-30", "month": "2026-05", "customer": "Pedro Nhantumbo", "product": "Webcam", "category": "Periféricos", "quantity": 5, "unit_price": 4200.0, "cost": 2700.0, "revenue": 21000.0, "profit": 7500.0, "location": "Matola", "payment_method": "M-Pesa"}, {"id": "TXN-051", "date": "2026-06-02", "month": "2026-06", "customer": "Beatriz Langa", "product": "Teclado", "category": "Periféricos", "quantity": 14, "unit_price": 1800.0, "cost": 1100.0, "revenue": 25200.0, "profit": 9800.0, "location": "Matola", "payment_method": "Cartão"}, {"id": "TXN-052", "date": "2026-06-03", "month": "2026-06", "customer": "Ana Cossa", "product": "Laptop", "category": "Computadores", "quantity": 1, "unit_price": 45000.0, "cost": 32000.0, "revenue": 45000.0, "profit": 13000.0, "location": "Boane", "payment_method": "M-Pesa"}, {"id": "TXN-053", "date": "2026-06-06", "month": "2026-06", "customer": "Sofia Guambe", "product": "Tablet", "category": "Dispositivos Móveis", "quantity": 3, "unit_price": 28000.0, "cost": 19500.0, "revenue": 84000.0, "profit": 25500.0, "location": "Matola", "payment_method": "Cartão"}, {"id": "TXN-054", "date": "2026-06-08", "month": "2026-06", "customer": "Fátima Cumbe", "product": "Rato", "category": "Periféricos", "quantity": 28, "unit_price": 900.0, "cost": 550.0, "revenue": 25200.0, "profit": 9800.0, "location": "Boane", "payment_method": "Numerário"}, {"id": "TXN-055", "date": "2026-06-10", "month": "2026-06", "customer": "Carlos Machava", "product": "Rato", "category": "Periféricos", "quantity": 25, "unit_price": 900.0, "cost": 550.0, "revenue": 22500.0, "profit": 8750.0, "location": "Maputo", "payment_method": "Numerário"}, {"id": "TXN-056", "date": "2026-06-13", "month": "2026-06", "customer": "Rui Tembe", "product": "Headphones", "category": "Áudio", "quantity": 10, "unit_price": 3500.0, "cost": 2200.0, "revenue": 35000.0, "profit": 13000.0, "location": "Boane", "payment_method": "Transferência Bancária"}, {"id": "TXN-057", "date": "2026-06-15", "month": "2026-06", "customer": "João Sitoe", "product": "Monitor", "category": "Monitores", "quantity": 5, "unit_price": 15000.0, "cost": 10500.0, "revenue": 75000.0, "profit": 22500.0, "location": "Maputo", "payment_method": "Cartão"}, {"id": "TXN-058", "date": "2026-06-17", "month": "2026-06", "customer": "Manuel Chaúque", "product": "SSD Externo", "category": "Armazenamento", "quantity": 4, "unit_price": 8500.0, "cost": 5800.0, "revenue": 34000.0, "profit": 10800.0, "location": "Maputo", "payment_method": "e-Mola"}, {"id": "TXN-059", "date": "2026-06-21", "month": "2026-06", "customer": "Pedro Nhantumbo", "product": "Webcam", "category": "Periféricos", "quantity": 6, "unit_price": 4200.0, "cost": 2700.0, "revenue": 25200.0, "profit": 9000.0, "location": "Boane", "payment_method": "Transferência Bancária"}, {"id": "TXN-060", "date": "2026-06-22", "month": "2026-06", "customer": "Luciana Bila", "product": "Impressora", "category": "Impressão", "quantity": 2, "unit_price": 12500.0, "cost": 8500.0, "revenue": 25000.0, "profit": 8000.0, "location": "Matola", "payment_method": "Transferência Bancária"}, {"id": "TXN-061", "date": "2026-06-24", "month": "2026-06", "customer": "João Sitoe", "product": "Monitor", "category": "Monitores", "quantity": 3, "unit_price": 15000.0, "cost": 10500.0, "revenue": 45000.0, "profit": 13500.0, "location": "Matola", "payment_method": "e-Mola"}, {"id": "TXN-062", "date": "2026-06-28", "month": "2026-06", "customer": "Sofia Guambe", "product": "Tablet", "category": "Dispositivos Móveis", "quantity": 2, "unit_price": 28000.0, "cost": 19500.0, "revenue": 56000.0, "profit": 17000.0, "location": "Boane", "payment_method": "e-Mola"}, {"id": "TXN-063", "date": "2026-07-01", "month": "2026-07", "customer": "Ana Cossa", "product": "Laptop", "category": "Computadores", "quantity": 1, "unit_price": 45000.0, "cost": 32000.0, "revenue": 45000.0, "profit": 13000.0, "location": "Boane", "payment_method": "e-Mola"}, {"id": "TXN-064", "date": "2026-07-02", "month": "2026-07", "customer": "Manuel Chaúque", "product": "SSD Externo", "category": "Armazenamento", "quantity": 5, "unit_price": 8500.0, "cost": 5800.0, "revenue": 42500.0, "profit": 13500.0, "location": "Matola", "payment_method": "Cartão"}, {"id": "TXN-065", "date": "2026-07-05", "month": "2026-07", "customer": "Carlos Machava", "product": "Teclado", "category": "Periféricos", "quantity": 18, "unit_price": 1800.0, "cost": 1100.0, "revenue": 32400.0, "profit": 12600.0, "location": "Maputo", "payment_method": "Numerário"}, {"id": "TXN-066", "date": "2026-07-08", "month": "2026-07", "customer": "Fátima Cumbe", "product": "Teclado", "category": "Periféricos", "quantity": 16, "unit_price": 1800.0, "cost": 1100.0, "revenue": 28800.0, "profit": 11200.0, "location": "Boane", "payment_method": "M-Pesa"}, {"id": "TXN-067", "date": "2026-07-09", "month": "2026-07", "customer": "Rui Tembe", "product": "Headphones", "category": "Áudio", "quantity": 12, "unit_price": 3500.0, "cost": 2200.0, "revenue": 42000.0, "profit": 15600.0, "location": "Maputo", "payment_method": "M-Pesa"}, {"id": "TXN-068", "date": "2026-07-13", "month": "2026-07", "customer": "Ana Cossa", "product": "Laptop", "category": "Computadores", "quantity": 2, "unit_price": 45000.0, "cost": 32000.0, "revenue": 90000.0, "profit": 26000.0, "location": "Matola", "payment_method": "e-Mola"}, {"id": "TXN-069", "date": "2026-07-15", "month": "2026-07", "customer": "Beatriz Langa", "product": "Rato", "category": "Periféricos", "quantity": 32, "unit_price": 900.0, "cost": 550.0, "revenue": 28800.0, "profit": 11200.0, "location": "Maputo", "payment_method": "M-Pesa"}, {"id": "TXN-070", "date": "2026-07-17", "month": "2026-07", "customer": "Luciana Bila", "product": "Impressora", "category": "Impressão", "quantity": 3, "unit_price": 12500.0, "cost": 8500.0, "revenue": 37500.0, "profit": 12000.0, "location": "Maputo", "payment_method": "Transferência Bancária"}, {"id": "TXN-071", "date": "2026-07-21", "month": "2026-07", "customer": "Manuel Chaúque", "product": "SSD Externo", "category": "Armazenamento", "quantity": 6, "unit_price": 8500.0, "cost": 5800.0, "revenue": 51000.0, "profit": 16200.0, "location": "Boane", "payment_method": "Transferência Bancária"}, {"id": "TXN-072", "date": "2026-07-22", "month": "2026-07", "customer": "João Sitoe", "product": "Monitor", "category": "Monitores", "quantity": 4, "unit_price": 15000.0, "cost": 10500.0, "revenue": 60000.0, "profit": 18000.0, "location": "Matola", "payment_method": "Cartão"}, {"id": "TXN-073", "date": "2026-07-25", "month": "2026-07", "customer": "Beatriz Langa", "product": "Rato", "category": "Periféricos", "quantity": 30, "unit_price": 900.0, "cost": 550.0, "revenue": 27000.0, "profit": 10500.0, "location": "Matola", "payment_method": "Transferência Bancária"}, {"id": "TXN-074", "date": "2026-07-28", "month": "2026-07", "customer": "Luciana Bila", "product": "Impressora", "category": "Impressão", "quantity": 3, "unit_price": 12500.0, "cost": 8500.0, "revenue": 37500.0, "profit": 12000.0, "location": "Boane", "payment_method": "Numerário"}, {"id": "TXN-075", "date": "2026-07-29", "month": "2026-07", "customer": "Sofia Guambe", "product": "Webcam", "category": "Periféricos", "quantity": 4, "unit_price": 4200.0, "cost": 2700.0, "revenue": 16800.0, "profit": 6000.0, "location": "Maputo", "payment_method": "Transferência Bancária"}, {"id": "TXN-076", "date": "2026-08-02", "month": "2026-08", "customer": "Rui Tembe", "product": "Tablet", "category": "Dispositivos Móveis", "quantity": 4, "unit_price": 28000.0, "cost": 19500.0, "revenue": 112000.0, "profit": 34000.0, "location": "Maputo", "payment_method": "Transferência Bancária"}, {"id": "TXN-077", "date": "2026-08-05", "month": "2026-08", "customer": "João Sitoe", "product": "Monitor", "category": "Monitores", "quantity": 5, "unit_price": 15000.0, "cost": 10500.0, "revenue": 75000.0, "profit": 22500.0, "location": "Boane", "payment_method": "Cartão"}, {"id": "TXN-078", "date": "2026-08-09", "month": "2026-08", "customer": "Carlos Machava", "product": "Headphones", "category": "Áudio", "quantity": 7, "unit_price": 3500.0, "cost": 2200.0, "revenue": 24500.0, "profit": 9100.0, "location": "Matola", "payment_method": "e-Mola"}, {"id": "TXN-079", "date": "2026-08-13", "month": "2026-08", "customer": "Sofia Guambe", "product": "Cadeira Gamer", "category": "Mobiliário", "quantity": 2, "unit_price": 18000.0, "cost": 12000.0, "revenue": 36000.0, "profit": 12000.0, "location": "Maputo", "payment_method": "Numerário"}, {"id": "TXN-080", "date": "2026-08-17", "month": "2026-08", "customer": "Ana Cossa", "product": "Laptop", "category": "Computadores", "quantity": 3, "unit_price": 45000.0, "cost": 32000.0, "revenue": 135000.0, "profit": 39000.0, "location": "Boane", "payment_method": "Numerário"}, {"id": "TXN-081", "date": "2026-08-21", "month": "2026-08", "customer": "Manuel Chaúque", "product": "SSD Externo", "category": "Armazenamento", "quantity": 8, "unit_price": 8500.0, "cost": 5800.0, "revenue": 68000.0, "profit": 21600.0, "location": "Matola", "payment_method": "Transferência Bancária"}, {"id": "TXN-082", "date": "2026-08-25", "month": "2026-08", "customer": "Pedro Nhantumbo", "product": "Cadeira Gamer", "category": "Mobiliário", "quantity": 1, "unit_price": 18000.0, "cost": 12000.0, "revenue": 18000.0, "profit": 6000.0, "location": "Matola", "payment_method": "Cartão"}, {"id": "TXN-083", "date": "2026-08-28", "month": "2026-08", "customer": "Fátima Cumbe", "product": "Teclado", "category": "Periféricos", "quantity": 22, "unit_price": 1800.0, "cost": 1100.0, "revenue": 39600.0, "profit": 15400.0, "location": "Boane", "payment_method": "Cartão"}, {"id": "TXN-084", "date": "2026-09-01", "month": "2026-09", "customer": "Beatriz Langa", "product": "Rato", "category": "Periféricos", "quantity": 35, "unit_price": 900.0, "cost": 550.0, "revenue": 31500.0, "profit": 12250.0, "location": "Maputo", "payment_method": "M-Pesa"}, {"id": "TXN-085", "date": "2026-09-05", "month": "2026-09", "customer": "Pedro Nhantumbo", "product": "Webcam", "category": "Periféricos", "quantity": 7, "unit_price": 4200.0, "cost": 2700.0, "revenue": 29400.0, "profit": 10500.0, "location": "Matola", "payment_method": "M-Pesa"}, {"id": "TXN-086", "date": "2026-09-09", "month": "2026-09", "customer": "Carlos Machava", "product": "Cadeira Gamer", "category": "Mobiliário", "quantity": 2, "unit_price": 18000.0, "cost": 12000.0, "revenue": 36000.0, "profit": 12000.0, "location": "Boane", "payment_method": "Transferência Bancária"}, {"id": "TXN-087", "date": "2026-09-12", "month": "2026-09", "customer": "Rui Tembe", "product": "Monitor", "category": "Monitores", "quantity": 7, "unit_price": 15000.0, "cost": 10500.0, "revenue": 105000.0, "profit": 31500.0, "location": "Maputo", "payment_method": "M-Pesa"}, {"id": "TXN-088", "date": "2026-09-16", "month": "2026-09", "customer": "Sofia Guambe", "product": "Tablet", "category": "Dispositivos Móveis", "quantity": 3, "unit_price": 28000.0, "cost": 19500.0, "revenue": 84000.0, "profit": 25500.0, "location": "Matola", "payment_method": "Cartão"}, {"id": "TXN-089", "date": "2026-09-20", "month": "2026-09", "customer": "Luciana Bila", "product": "Impressora", "category": "Impressão", "quantity": 4, "unit_price": 12500.0, "cost": 8500.0, "revenue": 50000.0, "profit": 16000.0, "location": "Boane", "payment_method": "Numerário"}, {"id": "TXN-090", "date": "2026-09-24", "month": "2026-09", "customer": "Manuel Chaúque", "product": "SSD Externo", "category": "Armazenamento", "quantity": 10, "unit_price": 8500.0, "cost": 5800.0, "revenue": 85000.0, "profit": 27000.0, "location": "Maputo", "payment_method": "Numerário"}, {"id": "TXN-091", "date": "2026-09-28", "month": "2026-09", "customer": "João Sitoe", "product": "Headphones", "category": "Áudio", "quantity": 14, "unit_price": 3500.0, "cost": 2200.0, "revenue": 49000.0, "profit": 18200.0, "location": "Boane", "payment_method": "e-Mola"}, {"id": "TXN-092", "date": "2026-10-02", "month": "2026-10", "customer": "Ana Cossa", "product": "Laptop", "category": "Computadores", "quantity": 4, "unit_price": 45000.0, "cost": 32000.0, "revenue": 180000.0, "profit": 52000.0, "location": "Maputo", "payment_method": "M-Pesa"}, {"id": "TXN-093", "date": "2026-10-05", "month": "2026-10", "customer": "Carlos Machava", "product": "Cadeira Gamer", "category": "Mobiliário", "quantity": 3, "unit_price": 18000.0, "cost": 12000.0, "revenue": 54000.0, "profit": 18000.0, "location": "Maputo", "payment_method": "e-Mola"}, {"id": "TXN-094", "date": "2026-10-08", "month": "2026-10", "customer": "Fátima Cumbe", "product": "Rato", "category": "Periféricos", "quantity": 40, "unit_price": 900.0, "cost": 550.0, "revenue": 36000.0, "profit": 14000.0, "location": "Boane", "payment_method": "Numerário"}, {"id": "TXN-095", "date": "2026-10-11", "month": "2026-10", "customer": "Beatriz Langa", "product": "Teclado", "category": "Periféricos", "quantity": 25, "unit_price": 1800.0, "cost": 1100.0, "revenue": 45000.0, "profit": 17500.0, "location": "Matola", "payment_method": "e-Mola"}, {"id": "TXN-096", "date": "2026-10-14", "month": "2026-10", "customer": "Rui Tembe", "product": "Webcam", "category": "Periféricos", "quantity": 9, "unit_price": 4200.0, "cost": 2700.0, "revenue": 37800.0, "profit": 13500.0, "location": "Maputo", "payment_method": "Transferência Bancária"}, {"id": "TXN-097", "date": "2026-10-17", "month": "2026-10", "customer": "João Sitoe", "product": "Monitor", "category": "Monitores", "quantity": 6, "unit_price": 15000.0, "cost": 10500.0, "revenue": 90000.0, "profit": 27000.0, "location": "Boane", "payment_method": "Cartão"}, {"id": "TXN-098", "date": "2026-10-20", "month": "2026-10", "customer": "Manuel Chaúque", "product": "SSD Externo", "category": "Armazenamento", "quantity": 7, "unit_price": 8500.0, "cost": 5800.0, "revenue": 59500.0, "profit": 18900.0, "location": "Matola", "payment_method": "e-Mola"}, {"id": "TXN-099", "date": "2026-10-23", "month": "2026-10", "customer": "Sofia Guambe", "product": "Tablet", "category": "Dispositivos Móveis", "quantity": 5, "unit_price": 28000.0, "cost": 19500.0, "revenue": 140000.0, "profit": 42500.0, "location": "Boane", "payment_method": "Numerário"}, {"id": "TXN-100", "date": "2026-10-26", "month": "2026-10", "customer": "Pedro Nhantumbo", "product": "Cadeira Gamer", "category": "Mobiliário", "quantity": 2, "unit_price": 18000.0, "cost": 12000.0, "revenue": 36000.0, "profit": 12000.0, "location": "Matola", "payment_method": "M-Pesa"}];
+
+    const fmtNum = (n) => new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0 }).format(n);
+    const locSelect = document.getElementById('filterLocation');
+    const catSelect = document.getElementById('filterCategory');
+
+    [...new Set(RAW_DATA.map(d => d.location))].sort().forEach(loc => {
+      const opt = document.createElement('option');
+      opt.value = loc; opt.textContent = loc;
+      locSelect.appendChild(opt);
+    });
+    [...new Set(RAW_DATA.map(d => d.category))].sort().forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat; opt.textContent = cat;
+      catSelect.appendChild(opt);
+    });
+
+    let charts = {};
+
+    function groupBy(arr, key) {
+      return arr.reduce((acc, item) => {
+        const k = item[key];
+        if (!acc[k]) acc[k] = { revenue: 0, profit: 0, quantity: 0, category: item.category };
+        acc[k].revenue += item.revenue;
+        acc[k].profit += item.profit;
+        acc[k].quantity += item.quantity;
+        return acc;
+      }, {});
+    }
+
+    function renderChart(id, type, labels, datasets, extraOpts = {}) {
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id), {
+        type,
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: datasets.length > 1 } },
+          ...extraOpts
+        }
+      });
+    }
+
+    function updateDashboard() {
+      const loc = locSelect.value;
+      const cat = catSelect.value;
+      const data = RAW_DATA.filter(d =>
+        (loc === 'Todas' || d.location === loc) &&
+        (cat === 'Todas' || d.category === cat)
+      );
+
+      const totalRev = data.reduce((s, d) => s + d.revenue, 0);
+      const totalProfit = data.reduce((s, d) => s + d.profit, 0);
+      const totalQty = data.reduce((s, d) => s + d.quantity, 0);
+      const margin = totalRev ? (totalProfit / totalRev * 100) : 0;
+
+      document.getElementById('kpiRevenue').textContent = fmtNum(totalRev);
+      document.getElementById('kpiProfit').textContent = fmtNum(totalProfit);
+      document.getElementById('kpiMargin').textContent = margin.toFixed(1) + '%';
+      document.getElementById('kpiQty').textContent = fmtNum(totalQty);
+
+      const byMonth = groupBy(data, 'month');
+      const months = Object.keys(byMonth).sort();
+      renderChart('chartMonthly', 'line', months, [
+        { label: 'Receita', data: months.map(m => byMonth[m].revenue), borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.1)', tension: 0.3 },
+        { label: 'Lucro', data: months.map(m => byMonth[m].profit), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', tension: 0.3 }
+      ]);
+
+      const byProd = groupBy(data, 'product');
+      const prods = Object.keys(byProd).sort((a, b) => byProd[b].profit - byProd[a].profit);
+      renderChart('chartProduct', 'bar', prods, [
+        { label: 'Lucro', data: prods.map(p => byProd[p].profit), backgroundColor: '#10b981' }
+      ], { indexAxis: 'y' });
+
+      const byCat = groupBy(data, 'category');
+      const cats = Object.keys(byCat).sort((a, b) => byCat[b].revenue - byCat[a].revenue);
+      renderChart('chartCategory', 'bar', cats, [
+        { label: 'Receita', data: cats.map(c => byCat[c].revenue), backgroundColor: '#3b82f6' }
+      ]);
+
+      const byLoc = groupBy(data, 'location');
+      const locs = Object.keys(byLoc).sort((a, b) => byLoc[b].revenue - byLoc[a].revenue);
+      renderChart('chartLocation', 'bar', locs, [
+        { label: 'Receita', data: locs.map(l => byLoc[l].revenue), backgroundColor: '#6366f1' },
+        { label: 'Lucro', data: locs.map(l => byLoc[l].profit), backgroundColor: '#10b981' }
+      ]);
+
+      const tbody = document.getElementById('productTable');
+      tbody.innerHTML = prods.map(p => {
+        const item = byProd[p];
+        const m = item.revenue ? (item.profit / item.revenue * 100).toFixed(1) : '0.0';
+        return `<tr>
+          <td>${p}</td>
+          <td>${item.category}</td>
+          <td class="num">${fmtNum(item.quantity)}</td>
+          <td class="num">${fmtNum(item.revenue)}</td>
+          <td class="num">${fmtNum(item.profit)}</td>
+          <td class="num">${m}%</td>
+        </tr>`;
+      }).join('');
+    }
+
+    locSelect.addEventListener('change', updateDashboard);
+    catSelect.addEventListener('change', updateDashboard);
+    updateDashboard();
+  </script>
+</body>
+</html>
